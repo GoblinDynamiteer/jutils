@@ -1,6 +1,6 @@
 [project]
 name = "jutils"
-version = "0.2.0"
+version = "0.2.1"
 description = "Small helpers for PySide6 apps, starting with a theme picker"
 readme = "README.md"
 license = "WTFPL"
