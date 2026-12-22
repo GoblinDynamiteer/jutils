@@ -1,8 +1,17 @@
 import re
 
 import pytest
-from PySide6.QtGui import QFont, QImage
-from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QImage, QStandardItem, QStandardItemModel
+from PySide6.QtWidgets import (
+    QLabel,
+    QListView,
+    QPushButton,
+    QTableView,
+    QTreeView,
+    QVBoxLayout,
+    QWidget,
+)
 
 from jutils.theme import BUILTIN_THEMES, Corners
 from jutils.theme.apply import build_style_sheet
@@ -73,16 +82,47 @@ def test_text_size_still_follows_the_app(app, styler):
         app.setFont(before)
 
 
+def colors_in(widget):
+    image = widget.grab().toImage()
+    return {
+        image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())
+    }
+
+
+@pytest.mark.parametrize("view_type", [QListView, QTreeView, QTableView])
+@pytest.mark.parametrize("theme", [NORD, LATTE], ids=lambda theme: theme.id)
+@pytest.mark.parametrize("enabled", [True, False])
+def test_check_boxes_in_item_views(app, styler, theme, view_type, enabled):
+    def seen(state):
+        item = QStandardItem()
+        item.setCheckable(True)
+        item.setEnabled(enabled)
+        item.setCheckState(state)
+        model = QStandardItemModel()
+        model.appendRow(item)
+        view = view_type()
+        view.setModel(model)
+        view.move(300, 300)  # away from the mouse, which would give a hover border
+        view.show()
+        app.processEvents()
+        return colors_in(view.viewport())
+
+    styler.apply(theme)
+    colors = theme.colors
+    fill = colors.accent if enabled else colors.disabled
+    assert fill in seen(Qt.CheckState.Checked)
+    assert fill in seen(Qt.CheckState.PartiallyChecked)
+    unchecked = seen(Qt.CheckState.Unchecked)
+    assert fill not in unchecked
+    assert (colors.field if enabled else colors.header) in unchecked
+
+
 def test_links_in_existing_labels_change(app, styler):
     label = QLabel('<a href="x">MMMMMMMM</a>')
     label.show()
     styler.apply(NORD)
     app.processEvents()
-    image = label.grab().toImage()
-    seen = {
-        image.pixelColor(x, y).name() for x in range(image.width()) for y in range(image.height())
-    }
-    assert NORD.colors.accent_text in seen
+    assert NORD.colors.accent_text in colors_in(label)
 
 
 def test_corners_change_only_the_radii():

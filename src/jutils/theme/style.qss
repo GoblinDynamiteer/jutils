@@ -143,33 +143,49 @@ QAbstractSpinBox::down-arrow:disabled { image: url("$image_down_disabled"); }
 
 /* Check boxes and radio buttons */
 QCheckBox, QRadioButton { spacing: 6px; }
-QCheckBox::indicator, QGroupBox::indicator {
+QCheckBox::indicator, QGroupBox::indicator,
+QListView::indicator, QTreeView::indicator, QTableView::indicator {
     width: 14px;
     height: 14px;
     border: 1px solid $border_strong;
     border-radius: ${r4};
     background: $field;
 }
-QCheckBox::indicator:hover, QCheckBox::indicator:focus, QGroupBox::indicator:hover {
+QCheckBox::indicator:hover, QCheckBox::indicator:focus, QGroupBox::indicator:hover,
+QListView::indicator:hover, QTreeView::indicator:hover, QTableView::indicator:hover {
     border-color: $accent;
 }
-QCheckBox::indicator:checked, QGroupBox::indicator:checked {
+QCheckBox::indicator:checked, QGroupBox::indicator:checked,
+QListView::indicator:checked, QTreeView::indicator:checked, QTableView::indicator:checked {
     background: $accent;
     border-color: $accent;
     image: url("$image_check");
 }
-QCheckBox::indicator:indeterminate {
+QCheckBox::indicator:indeterminate,
+QListView::indicator:indeterminate,
+QTreeView::indicator:indeterminate,
+QTableView::indicator:indeterminate {
     background: $accent;
     border-color: $accent;
     image: url("$image_dash");
 }
-QCheckBox::indicator:disabled { background: $header; border: 1px dashed $border_strong; }
-QCheckBox::indicator:checked:disabled {
+QCheckBox::indicator:disabled, QGroupBox::indicator:disabled,
+QListView::indicator:disabled, QTreeView::indicator:disabled, QTableView::indicator:disabled {
+    background: $header;
+    border: 1px dashed $border_strong;
+}
+QCheckBox::indicator:checked:disabled, QGroupBox::indicator:checked:disabled,
+QListView::indicator:checked:disabled,
+QTreeView::indicator:checked:disabled,
+QTableView::indicator:checked:disabled {
     background: $disabled;
     border: 1px solid $disabled;
     image: url("$image_check_disabled");
 }
-QCheckBox::indicator:indeterminate:disabled {
+QCheckBox::indicator:indeterminate:disabled,
+QListView::indicator:indeterminate:disabled,
+QTreeView::indicator:indeterminate:disabled,
+QTableView::indicator:indeterminate:disabled {
     background: $disabled;
     border: 1px solid $disabled;
     image: url("$image_dash_disabled");
