@@ -84,6 +84,27 @@ def test_text_size_still_follows_the_app(app, styler):
         app.setFont(before)
 
 
+@pytest.mark.parametrize("shown_before", [True, False])
+def test_text_size_and_first_theme_change_together(app, styler, shown_before):
+    before = QFont(app.font())
+    window = QWidget()
+    button = QPushButton("Text")
+    QVBoxLayout(window).addWidget(button)
+    if shown_before:
+        window.show()
+        app.processEvents()
+    try:
+        font = QFont(before)
+        font.setPointSize(before.pointSize() + 5)
+        app.setFont(font)
+        styler.apply(NORD)
+        window.show()
+        app.processEvents()
+        assert button.font().pointSize() == before.pointSize() + 5
+    finally:
+        app.setFont(before)
+
+
 def colors_in(widget):
     image = widget.grab().toImage()
     return {
