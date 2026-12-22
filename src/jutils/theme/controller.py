@@ -5,6 +5,7 @@ import contextlib
 from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QMenu, QWidget
+from shiboken6 import isValid
 
 from .apply import AppStyler
 from .builtin import BUILTIN_THEMES
@@ -40,7 +41,7 @@ class ThemeController(QObject):
         Args:
             settings: The app's own settings. The choice is saved in the keys ``theme`` and
                 ``theme_corners``.
-            parent: The owner. If it is a widget, the picker opens on top of it.
+            parent: The owner. If it is a widget, the picker normally opens on top of it.
             store: The user's own themes, or ``None`` for the file that all apps share.
         """
         super().__init__(parent)
@@ -133,13 +134,24 @@ class ThemeController(QObject):
         menu.addAction(action)
         return action
 
-    def open_picker(self) -> None:
-        """Show the window with the themes, or bring it to the front."""
-        if self._picker is None:
-            parent = self.parent()
-            self._picker = ThemePicker(self, parent if isinstance(parent, QWidget) else None)
-        elif not self._picker.isVisible():
-            self._picker.reload()
+    # Keyword-only, so that a signal connected to this can't send its own argument as the parent.
+    def open_picker(self, *, parent: QWidget | None = None) -> None:
+        """Show the window with the themes, or bring it to the front.
+
+        Args:
+            parent: The widget to open on top of, or ``None`` for the controller's parent. Give
+                the dialog when a modal dialog is open: it blocks a picker that isn't on top of it.
+        """
+        if parent is None and isinstance(owner := self.parent(), QWidget):
+            parent = owner
+        # An earlier parent takes the picker with it when it is deleted.
+        if self._picker is None or not isValid(self._picker):
+            self._picker = ThemePicker(self, parent)
+        else:
+            if self._picker.parentWidget() is not parent:
+                self._picker.setParent(parent, self._picker.windowFlags())  # also hides it
+            if not self._picker.isVisible():
+                self._picker.reload()
         self._picker.show()
         self._picker.raise_()
         self._picker.activateWindow()
