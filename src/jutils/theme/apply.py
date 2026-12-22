@@ -107,12 +107,15 @@ class AppStyler:
         )
 
     def _show(self, theme: Theme, corners: Corners) -> None:
-        if self._system_style is None:
+        first = self._system_style is None
+        if first:
             # Qt can't go back to its default style, so its name is needed later.
             self._system_style = self._app.style().name()
             self._app.setStyle(_Style())
         self._app.setPalette(build_palette(theme.colors))
         self._app.setStyleSheet(build_style_sheet(theme.colors, corners, self._icons.path))
+        if first:
+            self._refresh_fonts()  # the app font may have changed just before
         self._refresh_links()
 
     def _refresh_fonts(self) -> None:
