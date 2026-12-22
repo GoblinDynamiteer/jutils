@@ -2,7 +2,7 @@ import re
 
 import pytest
 from PySide6.QtGui import QFont, QImage
-from PySide6.QtWidgets import QLabel, QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from jutils.theme import BUILTIN_THEMES, Corners
 from jutils.theme.apply import build_style_sheet
@@ -45,17 +45,30 @@ def test_style_sheet(app, styler, theme):
 
 def test_text_size_still_follows_the_app(app, styler):
     before = QFont(app.font())
-    button = QPushButton("Text")
-    button.show()
+    window = QWidget()
+    layout = QVBoxLayout(window)
+    button, own = QPushButton("Text"), QLabel("Own size")
+    font = QFont(before)
+    font.setPointSize(30)
+    own.setFont(font)
+    layout.addWidget(button)
+    layout.addWidget(own)
+    window.show()
     styler.apply(NORD)
     try:
-        font = QFont(before)
-        font.setPointSize(before.pointSize() + 5)
-        app.setFont(font)
-        app.processEvents()
-        assert button.font().pointSize() == before.pointSize() + 5
+        for size in (before.pointSize() + 5, before.pointSize() + 2):
+            font = QFont(before)
+            font.setPointSize(size)
+            app.setFont(font)
+            app.processEvents()
+            assert window.font().pointSize() == size
+            assert button.font().pointSize() == size
+            assert own.font().pointSize() == 30
         styler.apply(LATTE)
-        assert button.font().pointSize() == before.pointSize() + 5
+        assert button.font().pointSize() == size
+        styler.apply(None)
+        assert button.font().pointSize() == size
+        assert own.font().pointSize() == 30
     finally:
         app.setFont(before)
 

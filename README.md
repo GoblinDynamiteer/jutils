@@ -9,7 +9,7 @@ Small helpers for PySide6 apps. The first one is a theme picker.
 - Make your own themes from four colors. All apps that use `jutils` share them.
 - Choose how round the corners are, from square to round.
 - Weak and disabled text gets a minimum contrast, so it stays readable in every theme.
-- Fonts and text sizes are left alone.
+- Fonts and text sizes are left alone. `QApplication.setFont()` works as usual, also with a theme.
 
 ## Install
 

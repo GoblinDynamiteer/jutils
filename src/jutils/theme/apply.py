@@ -49,6 +49,7 @@ class AppStyler:
         self._app = app
         self._system_style: str | None = None  # set while a theme is in use
         self._icons = _IconFiles()
+        app.fontChanged.connect(self._refresh_fonts)
 
     def apply(self, theme: Theme | None, corners: Corners = DEFAULT_CORNERS) -> None:
         """Change the look of the whole application.
@@ -95,6 +96,11 @@ class AppStyler:
         self._app.setPalette(build_palette(theme.colors))
         self._app.setStyleSheet(build_style_sheet(theme.colors, corners, self._icons.path))
         self._refresh_links()
+
+    def _refresh_fonts(self) -> None:
+        """With a stylesheet, only windows follow a new app font until the sheet is set again."""
+        if self._system_style is not None:
+            self._app.setStyleSheet(self._app.styleSheet())
 
     def _refresh_links(self) -> None:
         """Labels keep the link color they were created with until their text is set again."""
