@@ -6,9 +6,10 @@ from dataclasses import asdict
 from importlib.resources import files
 from pathlib import Path
 from string import Template
+from typing import override
 
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QLabel, QProxyStyle, QTreeView, QWidget
 
 from .model import DEFAULT_CORNERS, Corners, Theme, ThemeColors
 
@@ -31,6 +32,23 @@ class _IconFiles:
             svg = _RESOURCES.joinpath("icons", f"{name}.svg").read_text(encoding="utf-8")
             path.write_text(svg.replace("currentColor", color), encoding="utf-8")
         return path.as_posix()
+
+
+class _Style(QProxyStyle):
+    """Fusion, with the right row heights in trees that are filled before they are shown.
+
+    Qt measures the rows when such a tree is put in a layout, before the stylesheet's padding
+    counts, and doesn't measure them again.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(_STYLE)
+
+    @override
+    def polish(self, target: QWidget | QApplication | QPalette) -> None:
+        super().polish(target)
+        if isinstance(target, QTreeView):
+            target.scheduleDelayedItemsLayout()
 
 
 class AppStyler:
@@ -92,7 +110,7 @@ class AppStyler:
         if self._system_style is None:
             # Qt can't go back to its default style, so its name is needed later.
             self._system_style = self._app.style().name()
-            self._app.setStyle(_STYLE)
+            self._app.setStyle(_Style())
         self._app.setPalette(build_palette(theme.colors))
         self._app.setStyleSheet(build_style_sheet(theme.colors, corners, self._icons.path))
         self._refresh_links()

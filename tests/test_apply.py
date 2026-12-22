@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
     QPushButton,
     QTableView,
     QTreeView,
+    QTreeWidget,
+    QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -115,6 +117,20 @@ def test_check_boxes_in_item_views(app, styler, theme, view_type, enabled):
     unchecked = seen(Qt.CheckState.Unchecked)
     assert fill not in unchecked
     assert (colors.field if enabled else colors.header) in unchecked
+
+
+def test_rows_of_a_tree_filled_before_it_is_shown(app, styler):
+    styler.apply(NORD)
+    tree = QTreeWidget()
+    item = QTreeWidgetItem(tree, ["Text"])
+    window = QWidget()
+    QVBoxLayout(window).addWidget(tree)
+    window.show()
+    app.processEvents()
+    height = tree.visualItemRect(item).height()
+    assert height > tree.fontMetrics().height()
+    tree.doItemsLayout()
+    assert tree.visualItemRect(item).height() == height
 
 
 def test_links_in_existing_labels_change(app, styler):
