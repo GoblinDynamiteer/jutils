@@ -1,0 +1,45 @@
+[project]
+name = "jutils"
+version = "0.1.0"
+description = "Small helpers for PySide6 apps, starting with a theme picker"
+readme = "README.md"
+license = "WTFPL"
+license-files = ["LICENSE"]
+authors = [{ name = "Johan Kämpe" }]
+requires-python = ">=3.12"
+dependencies = ["PySide6-Essentials>=6.8"]
+
+[project.urls]
+Repository = "https://github.com/GoblinDynamiteer/jutils"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jutils"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "examples", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PTH", "RUF", "D"]
+ignore = ["RUF001", "RUF002"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"examples/*" = ["D"]

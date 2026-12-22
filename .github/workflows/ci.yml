@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Lockfile is up to date
+        run: uv lock --check
+      - name: Lint
+        run: uv run ruff check --output-format=github
+      - name: Formatting
+        run: uv run ruff format --check
+
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Qt runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 fonts-dejavu-core
+      - name: Test
+        run: uv run --locked pytest
+
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Build
+        run: uv build
+      - name: The wheel holds the data files
+        run: |
+          for file in style.qss builtin.json sketch.svg icons/check.svg; do
+            unzip -l dist/*.whl | grep -F "jutils/theme/$file"
+          done
+
+  # Apps install from the "stable" branch. It only moves when everything above passed.
+  stable:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, test, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Move stable forward
+        run: git push origin HEAD:refs/heads/stable

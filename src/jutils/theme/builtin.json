@@ -1,0 +1,108 @@
+{
+  "themes": [
+    {
+      "id": "midnight",
+      "name": "Midnight",
+      "background": "#0f1216",
+      "surface": "#121822",
+      "text": "#e7ecf3",
+      "accent": "#7ab7ff"
+    },
+    {
+      "id": "dracula",
+      "name": "Dracula",
+      "background": "#282a36",
+      "surface": "#343746",
+      "text": "#f8f8f2",
+      "accent": "#bd93f9"
+    },
+    {
+      "id": "nord",
+      "name": "Nord",
+      "background": "#2e3440",
+      "surface": "#3b4252",
+      "text": "#d8dee9",
+      "accent": "#88c0d0"
+    },
+    {
+      "id": "gruvbox-dark",
+      "name": "Gruvbox Dark",
+      "background": "#282828",
+      "surface": "#32302f",
+      "text": "#ebdbb2",
+      "accent": "#fabd2f"
+    },
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "background": "#1a1b26",
+      "surface": "#24283b",
+      "text": "#c0caf5",
+      "accent": "#7aa2f7"
+    },
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "background": "#1e1e2e",
+      "surface": "#313244",
+      "text": "#cdd6f4",
+      "accent": "#cba6f7"
+    },
+    {
+      "id": "catppuccin-latte",
+      "name": "Catppuccin Latte",
+      "background": "#eff1f5",
+      "surface": "#e6e9ef",
+      "text": "#4c4f69",
+      "accent": "#8839ef"
+    },
+    {
+      "id": "rose-pine",
+      "name": "Rosé Pine",
+      "background": "#191724",
+      "surface": "#1f1d2e",
+      "text": "#e0def4",
+      "accent": "#ebbcba"
+    },
+    {
+      "id": "everforest-dark",
+      "name": "Everforest Dark",
+      "background": "#2d353b",
+      "surface": "#343f44",
+      "text": "#d3c6aa",
+      "accent": "#a7c080"
+    },
+    {
+      "id": "monokai",
+      "name": "Monokai",
+      "background": "#272822",
+      "surface": "#3e3d32",
+      "text": "#f8f8f2",
+      "accent": "#a6e22e"
+    },
+    {
+      "id": "solarized-dark",
+      "name": "Solarized Dark",
+      "background": "#002b36",
+      "surface": "#073642",
+      "text": "#839496",
+      "accent": "#268bd2"
+    },
+    {
+      "id": "solarized-light",
+      "name": "Solarized Light",
+      "background": "#fdf6e3",
+      "surface": "#eee8d5",
+      "text": "#657b83",
+      "accent": "#268bd2"
+    },
+    {
+      "id": "github-light",
+      "name": "GitHub Light",
+      "background": "#ffffff",
+      "surface": "#f6f8fa",
+      "text": "#1f2328",
+      "accent": "#0969da"
+    }
+  ]
+}
