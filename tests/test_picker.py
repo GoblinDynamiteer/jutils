@@ -2,7 +2,8 @@ import pytest
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMainWindow, QMessageBox
+from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox
+from shiboken6 import delete, isValid
 
 from jutils.theme import BUILTIN_THEMES, Corners, Theme, ThemeStoreError
 from jutils.theme import picker as picker_module
@@ -75,6 +76,43 @@ def test_menu(app, start_app):
     action.trigger()
     assert controller._picker is first
     assert first.isVisible()
+
+
+def test_picker_opens_on_top_of_a_modal_dialog(app, start_app):
+    window = QMainWindow()
+    window.show()
+    controller = start_app(window)
+    controller.open_picker()
+    picker = controller._picker
+    dialog = QDialog(window)
+    dialog.setModal(True)
+    dialog.show()
+    controller.open_picker(parent=dialog)
+    app.processEvents()
+    assert controller._picker is picker
+    assert picker.parentWidget() is dialog
+    assert picker.isWindow()
+    assert picker.isVisible()
+    QTest.mouseClick(picker.close_button, Qt.MouseButton.LeftButton)
+    assert not picker.isVisible()
+    dialog.close()
+    controller.open_picker()
+    assert picker.parentWidget() is window
+    assert picker.isVisible()
+
+
+def test_picker_opens_again_after_its_parent_is_deleted(app, start_app):
+    window = QMainWindow()
+    controller = start_app(window)
+    dialog = QDialog(window)
+    controller.open_picker(parent=dialog)
+    first = controller._picker
+    delete(dialog)
+    assert not isValid(first)
+    controller.choose(NORD)
+    controller.open_picker()
+    assert controller._picker.parentWidget() is window
+    assert controller._picker.isVisible()
 
 
 def test_first_card_is_system_and_in_use(picker):

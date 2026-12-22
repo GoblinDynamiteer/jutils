@@ -50,6 +50,8 @@ corners in `theme_corners`. The app looks as before until a theme is picked.
 Don't set a palette or a stylesheet on `QApplication` yourself: a theme replaces them.
 Stylesheets on single widgets are fine.
 
+To open the picker from a modal dialog, give it the dialog: `themes.open_picker(parent=dialog)`.
+
 For custom painting, `themes.colors` has every calculated color as `#rrggbb`, or is `None` when
 no theme is used, and `themes.corners.radius(8)` scales a corner. The signal
 `themes.theme_changed` tells when to paint again.
